@@ -294,10 +294,10 @@ int64_t libmod_misc_math_towards_double( INSTANCE * my, int64_t * params ) {
     double new_value;
     if ( from > to ) {
         new_value = from - abs_step;
-        if ( new_value < to ) return to;
+        if ( new_value < to ) return * ( int64_t * ) &to;
     } else {
         new_value = from + abs_step;
-        if ( new_value > to ) return to;
+        if ( new_value > to ) return * ( int64_t * ) &to;
     }
     return * ( int64_t * ) &new_value;
 }
@@ -350,13 +350,12 @@ int64_t libmod_misc_math_check_range_double( INSTANCE * my, int64_t * params ) {
     double value = *( double * ) &params[0], lim1 = *( double * ) &params[1], lim2 = *( double * ) &params[2];
     double min = MIN(lim1, lim2);
     double max = MAX(lim1, lim2);
-    double res = 0;
     if (value < min) {
-        res = -1;
+        return -1;
     } else if (value > max) {
-        res = 1;
+        return 1;
     }
-    return * ( int64_t * ) &res;
+    return 0;
 }
 
 /* --------------------------------------------------------------------------- */
