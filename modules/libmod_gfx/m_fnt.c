@@ -244,15 +244,28 @@ int64_t libmod_gfx_get_glyph( INSTANCE * my, int64_t * params ) {
     FONT  * font = gr_font_get( params[0] );
 
     if ( !font ) return 0;
-
     GRAPH * map ;
     unsigned char c = params[1];
 
     if ( font->charset == CHARSET_CP850 ) c = iso8859_1_to_cp850[c];
-    if ( !font->glyph[c].glymap ) return 0;
 
-    map = bitmap_clone( font->glyph[c].glymap );
-    if ( !map ) return 0;
+    if ( font->fontmap ) {
+        /* fuente de atlas: no hay grafico por letra (glyph[] guarda su rectangulo), se recorta de la hoja */
+        BGD_Rect * r = &font->glyph[c].fontsource;
+        if ( r->w <= 0 || r->h <= 0 ) return 0;
+
+        map = bitmap_new( 0, r->w, r->h, NULL );
+        if ( !map ) return 0;
+
+        gr_clear( map );
+        shader_deactivate();
+        gr_blit( map, NULL, 0, 0, B_NOCOLORKEY, 0, 100.0, 100.0, 0, 0, font->fontmap, r, 255, 255, 255, 255, BLEND_DISABLED, NULL );
+    } else {
+        if ( !font->glyph[c].glymap ) return 0;
+
+        map = bitmap_clone( font->glyph[c].glymap );
+        if ( !map ) return 0;
+    }
 
     map->code = bitmap_next_code();
 
@@ -273,6 +286,9 @@ int64_t libmod_gfx_get_glyph( INSTANCE * my, int64_t * params ) {
 int64_t libmod_gfx_set_glyph( INSTANCE * my, int64_t * params ) {
     FONT  * font = gr_font_get( params[0] );
     if ( !font ) return 0;
+    /* PENDIENTE: en una fuente de atlas no se puede cambiar una letra. Dibujar sobre el atlas puede romperlo (las dimensiones no
+       tienen por que coincidir); quizas, en ciertos casos, admitir un grafico propio para esa letra por encima del atlas. */
+    if ( font->fontmap ) return 0;
     GRAPH * map  = bitmap_get( params[2], params[3] );
     if ( !map ) return 0;
     unsigned char c = params[1];

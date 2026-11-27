@@ -56,6 +56,21 @@
     #define closesocket(x)    close(x)
 #endif
 
+/* enviar por una conexion que el otro extremo cerro no debe matar el programa con SIGPIPE: send() devuelve -1 */
+#ifdef MSG_NOSIGNAL
+    #define SEND_FLAGS MSG_NOSIGNAL
+#else
+    #define SEND_FLAGS 0                /* macOS/BSD: SO_NOSIGPIPE en el socket */
+#endif
+
+static void no_sigpipe(int sock) {
+#ifdef SO_NOSIGPIPE
+    setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, (const char *)&(int){1}, sizeof(int));
+#else
+    (void)sock;
+#endif
+}
+
 /* --------------------------------------------------------------------------- */
 
 /** Initialize networking library.
@@ -138,6 +153,7 @@ _net *net_open(enum net_mode mode, enum net_proto proto, char *addr, int port) {
             continue;
         }
 
+        no_sigpipe(neth->sock);
         setsockopt(neth->sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&(int){1}, sizeof(int));
 
         if (proto == NET_PROTO_TCP) {
@@ -241,6 +257,7 @@ int net_wait(List *socks, int timeout, List *events) {
                     if (s->mode == NET_MODE_SERVER && s->proto == NET_PROTO_TCP) {
                         SOCKET client_sockfd = accept(s->sock, (struct sockaddr *)NULL, NULL);
                         if (client_sockfd != -1) {
+                            no_sigpipe(client_sockfd);
                             _net *client = malloc(sizeof(_net));
                             if (!client) {
                                 perror("Error allocating memory for client _net");
@@ -282,9 +299,9 @@ int net_send(_net *neth, const void *buf, size_t len) {
 #ifndef PS3_PPU
     int sent_bytes;
     if (neth->proto == NET_PROTO_TCP) {
-        sent_bytes = send(neth->sock, buf, len, 0);
+        sent_bytes = send(neth->sock, buf, len, SEND_FLAGS);
     } else {
-        sent_bytes = sendto(neth->sock, buf, len, 0, (struct sockaddr *)&(neth->srcaddr), neth->srcaddrlen);
+        sent_bytes = sendto(neth->sock, buf, len, SEND_FLAGS, (struct sockaddr *)&(neth->srcaddr), neth->srcaddrlen);
     }
 
     if (sent_bytes == -1) {

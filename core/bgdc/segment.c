@@ -147,9 +147,12 @@ void segment_destroy(segment * s) {
  */
 
 void segment_alloc(segment * n, int64_t count) {
+	int64_t old = n->reserved;
 	n->reserved += count;
 	n->bytes = realloc(n->bytes, n->reserved);
 	if (!n->bytes) compile_error("segment_alloc: out of memory\n");
+	/* los huecos de alineacion no los escribe nadie: sin esto el .dcb se lleva restos de memoria y cambia en cada compilacion */
+	memset((uint8_t *)n->bytes + old, 0, count);
 }
 
 /**

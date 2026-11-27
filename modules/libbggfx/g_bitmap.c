@@ -417,6 +417,7 @@ static int search_cbox( const void * k, const void * b ) {
 /* --------------------------------------------------------------------------- */
 
 static inline CBOX * __bitmap_search_cbox( GRAPH * map, int64_t code ) {
+    if ( !map->cboxes ) return NULL;
     return bsearch( &code, map->cboxes, map->ncboxes, sizeof( CBOX ), search_cbox );
 }
 
