@@ -184,29 +184,14 @@ void bitmap_update_surface( GRAPH * gr ) {
         }
 
 #ifdef USE_SDL2
-        SDL_Texture * auxTexture = SDL_CreateTexture( gRenderer, gPixelFormat->format, SDL_TEXTUREACCESS_TARGET, ( int64_t ) gr->width, ( int64_t ) gr->height );
-        if ( !auxTexture ) return;
-        SDL_SetRenderTarget( gRenderer, auxTexture );
-
-        SDL_SetRenderDrawColor( gRenderer, 0, 0, 0, 0 );
-        SDL_RenderClear( gRenderer );
-
-        SDL_SetTextureBlendMode( auxTexture, SDL_BLENDMODE_NONE );
-
-        SDL_RenderCopy( gRenderer, gr->tex, NULL, NULL );
-
         SDL_Surface * surface = SDL_CreateRGBSurface(0, ( int64_t ) gr->width, ( int64_t ) gr->height, gPixelFormat->BitsPerPixel, gPixelFormat->Rmask, gPixelFormat->Gmask, gPixelFormat->Bmask, gPixelFormat->Amask );
-        if ( !surface ) {
-            SDL_DestroyTexture( auxTexture );
-            SDL_SetRenderTarget( gRenderer, NULL );
-            return;
-        }
+        if ( !surface ) return;
 
         SDL_SetColorKey( surface, SDL_FALSE, 0 );
 
+        /* se lee la propia textura: copiarla antes a otra aplicaba su mezcla, color y alpha del ultimo blit */
+        SDL_SetRenderTarget( gRenderer, gr->tex );
         int r = SDL_RenderReadPixels( gRenderer, NULL, gPixelFormat->format, surface->pixels, surface->pitch );
-
-        SDL_DestroyTexture( auxTexture );
         SDL_SetRenderTarget( gRenderer, NULL );
 
         if ( r != 0 ) {
