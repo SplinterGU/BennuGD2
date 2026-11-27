@@ -178,7 +178,9 @@ void gr_put_pixel( GRAPH * gr, int64_t x, int64_t y, int64_t color ) {
 
     if ( gr_create_image_for_graph( gr ) ) return;
 
+#ifdef USE_SDL2
     if ( !gr->surface ) return;
+#endif
 
 #ifdef USE_SDL2
     if ( x >= ( int64_t ) gr->width || y >= ( int64_t ) gr->height ) return;
