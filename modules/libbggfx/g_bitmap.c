@@ -222,9 +222,25 @@ void bitmap_update_surface( GRAPH * gr ) {
 GRAPH * bitmap_clone( GRAPH * map ) {
     GRAPH * gr;
 
-    bitmap_update_surface( map );
+#ifdef USE_SDL2_GPU
+    /* De textura a textura, sin pasar por RAM: la copia en RAM puede estar atrasada (draw_* no marca dirty).
+     * Si la textura tiene relleno (hardware sin NPOT) GPU_CopyImage copiaria tambien el relleno: se pasa por RAM. */
+    if ( map->tex && map->tex->texture_w == map->tex->base_w && map->tex->texture_h == map->tex->base_h ) {
+        if ( !( gr = bitmap_new( 0, map->width, map->height, NULL ) ) ) return NULL;
+        if ( !( gr->tex = GPU_CopyImage( map->tex ) ) ) {
+            bitmap_destroy( gr );
+            return NULL;
+        }
+        GPU_SetSnapMode( gr->tex, GPU_SNAP_NONE );
+    } else {
+        if ( map->tex ) map->dirty = 1;
+#endif
+        bitmap_update_surface( map );
 
-    if ( !( gr = bitmap_new( 0, map->width, map->height, map->surface ) ) ) return NULL;
+        if ( !( gr = bitmap_new( 0, map->width, map->height, map->surface ) ) ) return NULL;
+#ifdef USE_SDL2_GPU
+    }
+#endif
 
     if ( map->cpoints ) {
         gr->cpoints = malloc( sizeof( CPOINT ) * map->ncpoints );
