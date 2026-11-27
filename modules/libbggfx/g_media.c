@@ -71,6 +71,14 @@ static int __media_info(void *what, REGION *bbox, int64_t *z, int64_t *drawme) {
 
     int ret = !hold && thr_update(mh->m);
     if (ret || mh->texture_must_update) {
+#ifdef USE_SDL2
+        /* el fotograma va a la RAM del grafico; la textura se sube cuando se use */
+        if (!gr_create_image_for_graph(mh->graph)) {
+            SDL_BlitSurface(mh->surface, NULL, mh->graph->surface, NULL);
+            mh->graph->texture_must_update = 1;
+            mh->graph->dirty = 0;
+        }
+#endif
 #ifdef USE_SDL2_GPU
         GPU_UpdateImage(mh->graph->tex, NULL, mh->surface, NULL);
         mh->graph->dirty = 1;
