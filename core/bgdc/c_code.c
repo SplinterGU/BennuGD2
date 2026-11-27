@@ -1092,6 +1092,7 @@ SYSPROC * compile_bestproc( SYSPROC ** procs ) {
     token_save = token_pos();
 
     int params = 0;
+    char is_real[32] = { 0 };       /* que argumentos son double/float */
 
     for (;;) {
         token_next();
@@ -1103,7 +1104,8 @@ SYSPROC * compile_bestproc( SYSPROC ** procs ) {
 
         params++;
 
-        compile_expresion( 0, 0, 0, TYPE_UNDEFINED );
+        res = compile_expresion( 0, 0, 0, TYPE_UNDEFINED );
+        if ( params <= 32 ) is_real[params - 1] = typedef_base( res.type ) == TYPE_DOUBLE || typedef_base( res.type ) == TYPE_FLOAT;
 
         token_next();
         if ( token.type != IDENTIFIER || token.code != identifier_comma ) { /* "," */
@@ -1127,6 +1129,30 @@ SYSPROC * compile_bestproc( SYSPROC ** procs ) {
             memmove( &procs[n], &procs[n+1], sizeof( SYSPROC* ) *( proc_count - n ) );
             proc_count--;
             n--;
+        }
+    }
+
+    /* Si alguna version no trunca ningun argumento double/float, descartar las que si lo hacen */
+
+    {
+        char truncates[proc_count + 1];
+        int exact = 0;
+
+        for ( n = 0; n < proc_count; n++ ) {
+            const char * p = procs[n]->paramtypes;
+            truncates[n] = 0;
+            if ( ( int ) strlen( p ) == params && !strchr( p, 'V' ) )
+                for ( int i = 0; i < params && i < 32; i++ )
+                    if ( is_real[i] && strchr( "IiWB", p[i] ) ) truncates[n] = 1;
+            if ( !truncates[n] ) exact++;
+        }
+
+        if ( exact ) {
+            int kept = 0;
+            for ( n = 0; n < proc_count; n++ )
+                if ( !truncates[n] ) procs[kept++] = procs[n];
+            for ( n = kept; n < proc_count; n++ ) procs[n] = NULL;
+            proc_count = kept;
         }
     }
 
