@@ -59,10 +59,13 @@ static inline int64_t __get_angle( INSTANCE * a, INSTANCE * b ) {
 /* --------------------------------------------------------------------------- */
 
 static inline int64_t __get_distance( INSTANCE * a, INSTANCE * b ) {
-    if ( !a || !b ) return -1;
+    if ( !a || !b ) {
+        double err = -1;                    /* la funcion devuelve un double */
+        return *( int64_t * ) &err;
+    }
 
-    int64_t x1 = LOCDOUBLE( libmod_gfx, a, COORDX ), y1 = LOCDOUBLE( libmod_gfx, a, COORDY ) ;
-    int64_t x2 = LOCDOUBLE( libmod_gfx, b, COORDX ), y2 = LOCDOUBLE( libmod_gfx, b, COORDY ) ;
+    double x1 = LOCDOUBLE( libmod_gfx, a, COORDX ), y1 = LOCDOUBLE( libmod_gfx, a, COORDY ) ;
+    double x2 = LOCDOUBLE( libmod_gfx, b, COORDX ), y2 = LOCDOUBLE( libmod_gfx, b, COORDY ) ;
 
     int64_t res = LOCINT64( libmod_gfx, a, RESOLUTION ) ;
 
@@ -319,7 +322,7 @@ static inline int64_t __get_real_box_vertex( GRAPH * graph, INSTANCE * my, int64
                         break;
                 }
             }
-            * radius = width * scale_x;
+            if ( radius ) * radius = width * scale_x;
             break;
     }
 
