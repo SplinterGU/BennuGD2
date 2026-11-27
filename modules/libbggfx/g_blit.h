@@ -109,6 +109,7 @@ extern void gr_blit( GRAPH * dest, REGION * clip, double scrx, double scry, int6
 extern void gr_get_bbox( REGION * dest, REGION * clip, double x, double y, int64_t flags, int64_t angle, double scalex, double scaley, double centerx, double centery, GRAPH * gr, BGD_Rect * map_clip );
 
 #ifdef USE_SDL2
+extern void gr_texture_sync( GRAPH * gr );
 extern SDL_BlendFactor __Get_SDL_BlendFactor( int64_t factor );
 extern SDL_BlendOperation __Get_SDL_BlendOperation( int64_t operation );
 #endif

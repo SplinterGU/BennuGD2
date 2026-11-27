@@ -471,6 +471,7 @@ int64_t gr_font_new_from_bitmap( GRAPH * map, SDL_Surface * source, REGION * cli
     int maxwidth = 0;
     SDL_Surface * surface;
 #ifdef USE_SDL2
+    bitmap_update_surface( map );
     surface = map->surface;
 #endif
 

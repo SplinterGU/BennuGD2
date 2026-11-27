@@ -93,6 +93,7 @@ GRID * path_new( GRAPH * gr ) {
     SDL_Surface * surface;
 
 #ifdef USE_SDL2
+    bitmap_update_surface( gr );
     if ( !gr->surface || gr->surface->format->BitsPerPixel == 1 ) return NULL;
 #endif
 #ifdef USE_SDL2_GPU

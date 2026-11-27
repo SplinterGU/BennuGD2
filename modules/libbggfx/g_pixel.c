@@ -179,6 +179,7 @@ void gr_put_pixel( GRAPH * gr, int64_t x, int64_t y, int64_t color ) {
     if ( gr_create_image_for_graph( gr ) ) return;
 
 #ifdef USE_SDL2
+    bitmap_update_surface( gr );        /* si se dibujo sobre la textura, bajarla antes de escribir en RAM */
     if ( !gr->surface ) return;
 #endif
 
@@ -201,14 +202,16 @@ void gr_put_pixel( GRAPH * gr, int64_t x, int64_t y, int64_t color ) {
     *( uint32_t * ) ( ( uint8_t * ) gr->surface->pixels +
                       y * gr->surface->pitch +
                       x * 4 ) = raw;
+
+    gr->texture_must_update = 1;
 #endif
 #ifdef USE_SDL2_GPU
     SDL_Color c;
     SDL_GetRGBA( color, gPixelFormat, &c.r, &c.g, &c.b, &c.a );
     GPU_Pixel( gr->tex->target, ( float ) x, ( float ) y, c );
-#endif
 
     gr->dirty = 1;
+#endif
 }
 #endif
 

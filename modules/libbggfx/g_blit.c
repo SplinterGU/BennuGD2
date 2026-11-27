@@ -82,6 +82,13 @@ static inline int gr_update_texture( GRAPH * gr ) {
 
 /* --------------------------------------------------------------------------- */
 
+/* Sube a la textura los cambios hechos en RAM, si los hay: antes de usarla como destino de un render o de leerla */
+void gr_texture_sync( GRAPH * gr ) {
+    if ( gr->tex && gr->texture_must_update ) gr_update_texture( gr );
+}
+
+/* --------------------------------------------------------------------------- */
+
 SDL_BlendFactor __Get_SDL_BlendFactor( int64_t factor ) {
     switch( factor ) {
         case    0:  // GL_ZERO
@@ -325,6 +332,7 @@ int gr_prepare_renderer( GRAPH * dest, REGION * clip, int64_t flags, BLENDMODE *
     }
 
     if ( dest ) {
+        gr_texture_sync( dest );
         SDL_SetRenderTarget( gRenderer, dest->tex );
         dest->dirty = 1;
     }

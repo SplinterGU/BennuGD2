@@ -165,7 +165,11 @@ GRAPH * bitmap_new( int64_t code, int64_t width, int64_t height, SDL_Surface * s
     gr->nsegments = 0;
     gr->segments = NULL;
 
-    gr->dirty = 1;
+#ifdef USE_SDL2
+    gr->dirty = 0;      /* la surface no se elimina al crear la textura: nace al dia */
+#else
+    gr->dirty = 1;      /* sin surface: la primera lectura la trae de la textura */
+#endif
 
     return gr;
 }

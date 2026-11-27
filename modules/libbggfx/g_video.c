@@ -183,6 +183,7 @@ SDL_PixelFormat * get_system_pixel_format( void ) {
 int gr_set_icon( GRAPH * map ) {
     if ( gWindow ) {
 #ifdef USE_SDL2
+        bitmap_update_surface( map );
         gIcon = map->surface;
 #endif
 #ifdef USE_SDL2_GPU

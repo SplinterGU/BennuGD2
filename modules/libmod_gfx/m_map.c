@@ -938,6 +938,8 @@ int64_t libmod_gfx_map_save( INSTANCE * my, int64_t * params )
     }
 
 #ifdef USE_SDL2
+    gr_texture_sync( gr );              /* se guarda lo que hay en la textura */
+
     SDL_Surface * surface = SDL_CreateRGBSurface( 0,
                                                   gr->width,
                                                   gr->height,
