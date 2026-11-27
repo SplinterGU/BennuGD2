@@ -491,6 +491,7 @@ static int64_t _libmod_gfx_draw_object_new( DRAWING_OBJECT * dr, int64_t z ) {
     dr->color_b = drawing_color_b;
     dr->color_a = drawing_color_a;
     dr->blend_mode = drawing_blend_mode;
+    dr->custom_blendmode = drawing_custom_blendmode;
     dr->z = drawing_z;
 
 #ifdef USE_SDL2_GPU
@@ -505,6 +506,11 @@ static int64_t _libmod_gfx_draw_object_new( DRAWING_OBJECT * dr, int64_t z ) {
         case DRAWOBJ_LINES:
         case DRAWOBJ_RECTANGLES:
         case DRAWOBJ_RECTANGLES_FILLED:
+            /* la posicion del objeto es la del primer elemento (SDL_Point y SDL_Rect empiezan por x, y) */
+            dr->x1 = ( dr->data && dr->data_size > 0 ) ? ( ( SDL_Point * ) dr->data )->x : 0;
+            dr->y1 = ( dr->data && dr->data_size > 0 ) ? ( ( SDL_Point * ) dr->data )->y : 0;
+            dr->preallocated = 1;           /* el array es del programa: al borrar no se libera */
+            break;
 #endif
 #ifdef USE_SDL2_GPU
         case DRAWOBJ_POLYGON:
@@ -768,13 +774,13 @@ int64_t libmod_gfx_draw_drawing_blend_mode3( INSTANCE * my, int64_t * params ) {
 int64_t libmod_gfx_draw_drawing_blend_mode4( INSTANCE * my, int64_t * params ) {
     DRAWING_OBJECT * dr = ( DRAWING_OBJECT * ) ( intptr_t ) params[0];
     if ( !dr ) return -1;
-    drawing_blend_mode = BLEND_CUSTOM;
-    drawing_custom_blendmode.src_rgb    = params[1];
-    drawing_custom_blendmode.dst_rgb    = params[2];
-    drawing_custom_blendmode.src_alpha  = params[3];
-    drawing_custom_blendmode.dst_alpha  = params[4];
-    drawing_custom_blendmode.eq_rgb     = params[5];
-    drawing_custom_blendmode.eq_alpha   = params[6];
+    dr->blend_mode = BLEND_CUSTOM;
+    dr->custom_blendmode.src_rgb    = params[1];
+    dr->custom_blendmode.dst_rgb    = params[2];
+    dr->custom_blendmode.src_alpha  = params[3];
+    dr->custom_blendmode.dst_alpha  = params[4];
+    dr->custom_blendmode.eq_rgb     = params[5];
+    dr->custom_blendmode.eq_alpha   = params[6];
     return 1 ;
 }
 
@@ -826,9 +832,9 @@ int64_t libmod_gfx_draw_move_drawing( INSTANCE * my, int64_t * params ) {
 int64_t libmod_gfx_draw_getcoords( INSTANCE * my, int64_t * params ) {
     DRAWING_OBJECT * dr = ( DRAWING_OBJECT * ) ( intptr_t ) params[0];
     if ( !dr ) return -1;
-    if ( params[1] ) *( int64_t * )( intptr_t )(params[1]) = ( uint8_t ) dr->x1;
-    if ( params[2] ) *( int64_t * )( intptr_t )(params[2]) = ( uint8_t ) dr->y1;
-    if ( params[3] ) *( int64_t * )( intptr_t )(params[3]) = ( uint8_t ) dr->z;
+    if ( params[1] ) *( int64_t * )( intptr_t )(params[1]) = dr->x1;
+    if ( params[2] ) *( int64_t * )( intptr_t )(params[2]) = dr->y1;
+    if ( params[3] ) *( int64_t * )( intptr_t )(params[3]) = dr->z;
     return 1;
 }
 

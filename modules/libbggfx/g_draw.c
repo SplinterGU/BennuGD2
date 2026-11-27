@@ -306,7 +306,7 @@ void draw_lines( GRAPH * dest, REGION * clip, int64_t count, SDL_Point * points 
 #endif
 #ifdef USE_SDL2_GPU
     count--;
-    if ( count > 1 ) {
+    if ( count > 0 ) {
         while( count-- ) {
             GPU_Line( target, ( float ) points[0].x, ( float ) points[0].y, ( float ) points[1].x, ( float ) points[1].y, color );
             points++;
