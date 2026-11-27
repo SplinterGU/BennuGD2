@@ -143,6 +143,7 @@ MEDIA *media_load(const char *media, int64_t *graph_id, int timeout) {
         return NULL;
     }
 
+    mh->timeout = timeout;
     mh->m = thr_open(mh->media, mh->timeout);
     if (!mh->m) {
         free(mh->media);

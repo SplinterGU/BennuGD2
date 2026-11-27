@@ -211,7 +211,8 @@ THR_ID* thr_open(const char *fname, const uint32_t timeout) {
     // instead do something else until the file is ready.
     while (!THEORAPLAY_isInitialized(ctx->decoder)) {
         SDL_Delay(0);
-        if (timeout > 0 && SDL_GetTicks() >= startticks + timeout) {
+        /* si el decodificador termino sin cabecera, el fichero no se puede reproducir */
+        if (!THEORAPLAY_isDecoding(ctx->decoder) || (timeout > 0 && SDL_GetTicks() >= startticks + timeout)) {
             THEORAPLAY_stopDecode(ctx->decoder);
             free(ctx);
             return NULL;   
@@ -227,7 +228,14 @@ THR_ID* thr_open(const char *fname, const uint32_t timeout) {
         return NULL;
     }
 
-    while ((ctx->video = THEORAPLAY_getVideo(ctx->decoder)) == NULL) SDL_Delay(0);
+    while ((ctx->video = THEORAPLAY_getVideo(ctx->decoder)) == NULL) {
+        if (!THEORAPLAY_isDecoding(ctx->decoder) || (timeout > 0 && SDL_GetTicks() >= startticks + timeout)) {
+            THEORAPLAY_stopDecode(ctx->decoder);
+            free(ctx);
+            return NULL;
+        }
+        SDL_Delay(0);
+    }
 
     if (ctx->has_audio) {
         startticks = SDL_GetTicks();
