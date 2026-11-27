@@ -73,6 +73,7 @@ static int __media_info(void *what, REGION *bbox, int64_t *z, int64_t *drawme) {
     if (ret || mh->texture_must_update) {
 #ifdef USE_SDL2_GPU
         GPU_UpdateImage(mh->graph->tex, NULL, mh->surface, NULL);
+        mh->graph->dirty = 1;
 #endif
         mh->texture_must_update = 0;
     }

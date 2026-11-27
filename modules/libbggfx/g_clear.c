@@ -58,6 +58,7 @@ void gr_clear( GRAPH * dest ) {
 #endif
 #ifdef USE_SDL2_GPU
     GPU_Clear( dest->tex->target );
+    dest->dirty = 1;
 #endif
 }
 
@@ -99,6 +100,7 @@ void gr_clear_as( GRAPH * dest, int color ) {
 
 #ifdef USE_SDL2_GPU
     GPU_ClearRGBA( dest->tex->target, r, g, b, a );
+    dest->dirty = 1;
 #endif
 }
 
@@ -165,6 +167,7 @@ void gr_clear_region_as( GRAPH * dest, REGION * region, int color ) {
     GPU_SetClip( dest->tex->target, x, y, w, h );
     GPU_ClearRGBA( dest->tex->target, r, g, b, a );
     GPU_UnsetClip( dest->tex->target );
+    dest->dirty = 1;
 #endif
 }
 

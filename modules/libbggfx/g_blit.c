@@ -353,6 +353,8 @@ int gr_prepare_renderer( GRAPH * dest, REGION * clip, int64_t flags, BLENDMODE *
 
     GPU_Target * dst = dest ? dest->tex->target : gRenderer;
 
+    if ( dest ) dest->dirty = 1;
+
     if ( doUnClip ) {
         GPU_UnsetClip( dst );
         lastClip = NULL;
@@ -657,8 +659,6 @@ void gr_blit(   GRAPH * dest,
 
             GPU_Target * dst = dest ? dest->tex->target : gRenderer;
 
-            if ( dest ) dest->dirty = 1;
-
             GPU_BlitTransformX( tex, gr_clip, dst, ( float ) ( ( int ) scrx ), ( float ) ( ( int ) scry ), ( float ) ( ( int ) ( centerx - offx ) ), ( float ) ( ( int ) ( centery - offy ) ), ( float ) angle / -1000.0, scalex_adjusted, scaley_adjusted );
 #endif
         }
@@ -686,8 +686,6 @@ void gr_blit(   GRAPH * dest,
         if ( gr->tex->filter_mode != gr_filter_mode ) GPU_SetImageFilter( gr->tex, gr_filter_mode );
 
         GPU_Target * dst = dest ? dest->tex->target : gRenderer;
-
-        if ( dest ) dest->dirty = 1;
 
         GPU_BlitTransformX( gr->tex, gr_clip, dst, ( float ) ( ( int ) scrx ), ( float ) ( ( int ) scry ), ( float ) ( ( int ) centerx ), ( float ) ( ( int ) centery ), ( float ) angle / -1000.0, scalex_adjusted, scaley_adjusted );
 #endif
