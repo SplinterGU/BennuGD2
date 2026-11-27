@@ -403,7 +403,7 @@ int64_t libmod_misc_math_normalize( INSTANCE * my, int64_t * params ) {
     int64_t value = params[0], low = params[1], high = params[2];
     int64_t min = MIN(low, high);
     int64_t max = MAX(low, high);
-    double res = (value - low) / (high - low);
+    double res = ( double )( value - low ) / ( double )( high - low );
     return * ( int64_t * ) &res;
 }
 
