@@ -208,6 +208,8 @@ void gr_put_pixel( GRAPH * gr, int64_t x, int64_t y, int64_t color ) {
 #ifdef USE_SDL2_GPU
     SDL_Color c;
     SDL_GetRGBA( color, gPixelFormat, &c.r, &c.g, &c.b, &c.a );
+    /* escribir el color tal cual: GPU_Pixel es una figura y la mezcla activa lo multiplicaba por su alpha */
+    GPU_SetShapeBlending( GPU_FALSE );
     GPU_Pixel( gr->tex->target, ( float ) x, ( float ) y, c );
 
     gr->dirty = 1;
