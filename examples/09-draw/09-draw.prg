@@ -442,7 +442,7 @@ begin
             for ( i = 0; i < gNumActors; i++ )
                 draw_set_thickness( idActors[ i ], thickness );
             end
-            timer[0] = 0; while( ( key( _x ) || joy_query( joy, JOY_BUTTON_DPAD_DOWN ) ) && timer[0] < 20 ) frame; end;
+            timer[0] = 0; while( ( key( _z ) || joy_query( joy, JOY_BUTTON_DPAD_DOWN ) ) && timer[0] < 20 ) frame; end;
         end
         if ( key( _x ) || joy_query( joy, JOY_BUTTON_DPAD_UP ))
             thickness = clamp(thickness+0.5,1,10);
