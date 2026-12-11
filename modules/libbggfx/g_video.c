@@ -255,7 +255,7 @@ int gr_set_mode( int width, int height, int flags ) {
         //Create window
         int sdl_flags = SDL_WINDOW_SHOWN;
         if ( frameless ) sdl_flags |= SDL_WINDOW_BORDERLESS;
-        if ( fullscreen ) sdl_flags |= SDL_WINDOW_FULLSCREEN;
+        if ( fullscreen ) sdl_flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
         if ( grab_input ) sdl_flags |= SDL_WINDOW_INPUT_GRABBED;
   #ifdef PS3_PPU
         gWindow = SDL_CreateWindow( apptitle, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, renderer_width, renderer_height, sdl_flags );
@@ -265,7 +265,7 @@ int gr_set_mode( int width, int height, int flags ) {
 
         if( gWindow == NULL ) return -1;
     } else {
-        SDL_SetWindowFullscreen( gWindow, fullscreen  ? SDL_WINDOW_FULLSCREEN : 0 );
+        SDL_SetWindowFullscreen( gWindow, fullscreen  ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 );
         SDL_SetWindowBordered( gWindow, frameless ? SDL_FALSE : SDL_TRUE );
         SDL_SetWindowGrab( gWindow, grab_input ? SDL_TRUE : SDL_FALSE );
         SDL_SetWindowSize( gWindow, renderer_width, renderer_height );
@@ -307,7 +307,7 @@ int gr_set_mode( int width, int height, int flags ) {
         // Create Renderer
         int sdl_flags = SDL_WINDOW_SHOWN;
         if ( frameless ) sdl_flags |= SDL_WINDOW_BORDERLESS;
-        if ( fullscreen ) sdl_flags |= SDL_WINDOW_FULLSCREEN;
+        if ( fullscreen ) sdl_flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
         if ( grab_input ) sdl_flags |= SDL_WINDOW_INPUT_GRABBED;
 /*
         GPU_InitFlagEnum GPU_flags = GPU_GetPreInitFlags() & ~( GPU_INIT_ENABLE_VSYNC | GPU_INIT_DISABLE_VSYNC );
@@ -329,7 +329,7 @@ int gr_set_mode( int width, int height, int flags ) {
 #endif
         if ( /* !fullscreen && GPU_GetFullscreen() */ fullscreen_last != fullscreen ) GPU_SetWindowResolution( 1, 1 ); // Force Update when go to window mode (dirty fix)
 
-        GPU_SetFullscreen( fullscreen ? GPU_TRUE : GPU_FALSE, GPU_FALSE );
+        GPU_SetFullscreen( fullscreen ? GPU_TRUE : GPU_FALSE, GPU_TRUE );     /* escritorio: el modo exclusivo no existe en Wayland y deja un drawable distinto del que se calcula aqui */
         GPU_SetWindowResolution( renderer_width, renderer_height );
 
         GPU_SetViewport( gRenderer, GPU_MakeRect(0, 0, renderer_width, renderer_height) );
@@ -355,6 +355,20 @@ int gr_set_mode( int width, int height, int flags ) {
 
     if ( fullscreen ) {
         SDL_GetCurrentDisplayMode( 0, &current );
+        /* el cambio a pantalla completa es asincrono (Wayland, SDL3): esperar a que la ventana llegue al tamano del escritorio y trabajar con el tamano REAL */
+        if ( gWindow ) {
+            int dw = 0, dh = 0;
+            for ( int t = 0; t < 100; t++ ) {
+                SDL_PumpEvents();
+                SDL_GL_GetDrawableSize( gWindow, &dw, &dh );
+                if ( dw == current.w && dh == current.h ) break;
+                SDL_Delay( 10 );
+            }
+            if ( dw > 0 && dh > 0 ) { current.w = dw; current.h = dh; }
+#ifdef USE_SDL2_GPU
+            if ( dw > 0 && dh > 0 ) GPU_SetWindowResolution( dw, dh );      /* refresca las medidas que guarda SDL_gpu (ventana/drawable) sin redimensionar */
+#endif
+        }
         if ( current.w != renderer_width || current.h != renderer_height ) {
             renderer_width = current.w;
             renderer_height = current.h;
