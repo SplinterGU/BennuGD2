@@ -45,6 +45,16 @@
 
 /* ----------------------------------------------------------------- */
 
+/* regfree libera tambien lo interno del motor (free(buffer) lo perdia). re_compile_pattern deja regs_allocated sin reservar,
+ * asi que la busqueda reserva start/end propios: tambien hay que liberarlos. */
+static void regex_release( struct re_pattern_buffer * pb, struct re_registers * re, int * start, int * end ) {
+    if ( re->start != start ) free( re->start );
+    if ( re->end != end ) free( re->end );
+    regfree( ( regex_t * ) pb );
+}
+
+/* ----------------------------------------------------------------- */
+
 /** REGEX (STRING pattern, STRING string)
  *  Match a regular expresion to the given string. Fills the
  *  REGEX_REG global variables and returns the character position
@@ -94,8 +104,7 @@ int64_t libmod_misc_regex_regex (INSTANCE * my, int64_t * params) {
     }
 
     /* Free the resources */
-    free (pb.buffer);
-    free (pb.fastmap);
+    regex_release( &pb, &re, start, end );
     string_discard(params[0]);
     string_discard(params[1]);
 
@@ -251,8 +260,7 @@ int64_t libmod_misc_regex_regex_replace (INSTANCE * my, int64_t * params) {
 
     /* Free resources */
 
-    free (pb.buffer);
-    free (pb.fastmap);
+    regex_release( &pb, &re, start, end );
     string_discard(params[0]);
     string_discard(params[1]);
     string_discard(params[2]);
@@ -324,8 +332,7 @@ int64_t libmod_misc_regex_split (INSTANCE * my, int64_t * params) {
     }
 
     /* Free the resources */
-    free (pb.buffer);
-    free (pb.fastmap);
+    regex_release( &pb, &re, start, end );
     string_discard(params[0]);
     string_discard(params[1]);
 
