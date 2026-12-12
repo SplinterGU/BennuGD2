@@ -1016,7 +1016,7 @@ int64_t libmod_gfx_set_palette( INSTANCE * my, int64_t * params ) {
     int firstcolor = params[2], ncolors = params[3];
     SDL_Color * colors = ( SDL_Color * ) ( intptr_t ) params[4];
 
-    if ( !graph->surface ) return -1;
+    if ( !graph || !graph->surface ) return -1;
 
     if ( graph->surface->format->BitsPerPixel != 8 ) return -2; // Not an 8-bit surface
 
@@ -1048,7 +1048,7 @@ int64_t libmod_gfx_get_palette( INSTANCE * my, int64_t * params ) {
     int firstcolor = params[2], ncolors = params[3], i;
     SDL_Color * colors = ( SDL_Color * ) ( intptr_t ) params[4];
 
-    if ( !graph->surface ) return -1;
+    if ( !graph || !graph->surface ) return -1;
 
     if ( graph->surface->format->BitsPerPixel != 8 ) return -2; // Not an 8-bit surface
 

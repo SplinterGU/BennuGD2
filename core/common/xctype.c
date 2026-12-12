@@ -132,7 +132,7 @@ static void set_c_range( int first, int last, int type ) {
 }
 
 static void set_c_from( const unsigned char * chars, int type ) {
-    unsigned char * cc = malloc( strlen( chars ) ),
+    unsigned char * cc = malloc( strlen( chars ) + 1 ),
                   * ccp = cc;
     utf8_to_iso8859_1( ( unsigned char * ) chars, strlen(chars), cc, strlen(chars) );
     while ( *cc ) c_type[*cc++] |= type;

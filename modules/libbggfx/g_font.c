@@ -482,6 +482,11 @@ int64_t gr_font_new_from_bitmap( GRAPH * map, SDL_Surface * source, REGION * cli
     else surface = source;
 #endif
 
+    if ( !surface ) { /* p. ej. un map_new que aun no se ha pintado */
+        gr_font_destroy( id );
+        return -1;
+    }
+
     if ( !cell_width ) cell_width = width;
     if ( !cell_height ) cell_height = height;
 
@@ -682,8 +687,13 @@ void gr_font_destroy( int64_t fontid ) {
         bitmap_destroy( fonts[ fontid ]->fontmap );
     else {
         int n;
-        for ( n = 0; n < MAX_GLYPH; n++ )
-            bitmap_destroy( fonts[ fontid ]->glyph[ n ].glymap );
+        for ( n = 0; n < MAX_GLYPH; n++ ) {
+            GRAPH * g = fonts[ fontid ]->glyph[ n ].glymap;
+            if ( !g ) continue;
+            /* los puestos con GLYPH_SET estan en la libreria 0: sacarlos de ella */
+            if ( bitmap_get( 0, g->code ) == g ) grlib_unload_map( 0, g->code );
+            else                                bitmap_destroy( g );
+        }
     }
 
     free( fonts[ fontid ] );

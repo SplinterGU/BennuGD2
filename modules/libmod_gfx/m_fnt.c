@@ -295,7 +295,11 @@ int64_t libmod_gfx_set_glyph( INSTANCE * my, int64_t * params ) {
 
     if ( font->charset == CHARSET_CP850 ) c = iso8859_1_to_cp850[c];
 
-    if ( font->glyph[c].glymap ) grlib_unload_map( 0, font->glyph[c].glymap->code );
+    if ( font->glyph[c].glymap ) {
+        GRAPH * old = font->glyph[c].glymap;
+        if ( bitmap_get( 0, old->code ) == old ) grlib_unload_map( 0, old->code );
+        else bitmap_destroy( old );
+    }
     font->glyph[c].glymap = bitmap_clone( map );
     if ( font->glyph[c].glymap ) {
         font->glyph[c].glymap->code = bitmap_next_code();

@@ -32,7 +32,7 @@
 
 /* --------------------------------------------------------------------------- */
 
-struct {
+typedef struct {
     int     code;
     int     regsize;
     char    name[32];
@@ -40,7 +40,7 @@ struct {
     int     width;
     int     height;
     int     flags;
-} chunk;
+} MAP_CHUNK; /* local en cada funcion: las cargas en hilo no lo comparten */
 
 /* --------------------------------------------------------------------------- */
 
@@ -84,6 +84,7 @@ static char * gr_read_pal_with_gamma( file * fp ) {
 
 /* Static convenience function */
 static int64_t gr_read_lib( file * fp ) {
+    MAP_CHUNK chunk;
     char header[8];
     short int px, py;
     int bpp, ii;
@@ -1128,6 +1129,7 @@ int gr_font_save( int fontid, const char * filename )
 
 int gr_save_fpg( int libid, const char * filename )
 {
+    MAP_CHUNK chunk;
     file  * fp;
     GRLIB * lib;
     int     n, y, c;

@@ -256,7 +256,7 @@ int file_qgets( file * fp, char * buffer, int len ) {
     while ( *ptr ) {
         if ( *ptr == '\\' ) {
             if ( ptr[1] == 'n' ) ptr[1] = '\n';
-            strcpy( ptr, ptr + 1 );
+            memmove( ptr, ptr + 1, strlen( ptr + 1 ) + 1 ); /* zonas solapadas */
             ptr++;
             continue;
         }
@@ -656,6 +656,7 @@ static int open_raw( file * f, const char * filename, const char * mode ) {
     p = _mode;
     while ( *mode ) {
         if ( *mode != '0' ) {
+            if ( p - _mode >= (int) sizeof( _mode ) - 1 ) return 0; /* modo demasiado largo */
             *p = *mode;
             p++;
         }
@@ -678,6 +679,9 @@ file * file_open( const char * filename, char * mode ) {
     int i;
 
     file * f;
+
+    /* un nombre que no cabe en f->name o en `here` se rechaza */
+    if ( strlen( filename ) >= __MAX_PATH ) return NULL;
 
     f = ( file * ) calloc( 1, sizeof( file ) );
     assert( f );
@@ -737,7 +741,7 @@ file * file_open( const char * filename, char * mode ) {
     }
 
     /* 1. Legacy fallback: search the basename in extension directories. */
-    if ( strchr( name, '.' ) ) {
+    if ( strchr( name, '.' ) && strlen( strrchr( name, '.' ) + 1 ) + strlen( PATH_SEP ) + strlen( name ) < sizeof( here ) ) {
         strcpy( here, strrchr( name, '.' ) + 1 );
         strcat( here, PATH_SEP );
         strcat( here, name );
@@ -749,6 +753,7 @@ file * file_open( const char * filename, char * mode ) {
 
     /* 2. Legacy fallback: search the basename in every search path. */
     for ( i = 0; possible_paths[i]; i++ ) {
+        if ( strlen( possible_paths[i] ) + strlen( name ) >= sizeof( here ) ) continue;
         strcpy( here, possible_paths[i] );
         strcat( here, name );
         if ( open_raw( f, here, mode ) ) {
@@ -779,6 +784,8 @@ void file_addp( const char * path ) {
     int n;
 
     if ( !path || !*path ) return;
+
+    if ( strlen( path ) + 2 > sizeof( truepath ) ) return; /* la ruta + '/' no cabe */
 
     strcpy( truepath, path );
 

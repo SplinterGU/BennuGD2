@@ -345,7 +345,7 @@ __DIR_ST * dir_open( const char * path )
     char * fptr;
     int r;
 
-    hDir->pattern = malloc( strlen( path ) * 4 );
+    hDir->pattern = malloc( strlen( path ) * 4 + 1 );
     if ( !hDir->pattern )
     {
         free ( hDir->path );
@@ -553,7 +553,8 @@ __DIR_FILEINFO_ST * dir_read( __DIR_ST * hDir )
     if ( !ptr )
     {
         strcpy ( hDir->info.filename, hDir->globd.gl_pathv[ hDir->currFile ] );
-        strcpy ( hDir->info.fullpath, getcwd( realpath, sizeof( realpath ) ) );
+        if ( !getcwd( realpath, sizeof( realpath ) ) ) realpath[0] = '\0'; /* carpeta borrada */
+        strcpy ( hDir->info.fullpath, realpath );
     }
     else
     {
@@ -565,7 +566,8 @@ __DIR_FILEINFO_ST * dir_read( __DIR_ST * hDir )
         }
         else
         {
-            strcpy ( hDir->info.fullpath, getcwd( realpath, sizeof( realpath ) ) );
+            if ( !getcwd( realpath, sizeof( realpath ) ) ) realpath[0] = '\0'; /* carpeta borrada */
+            strcpy ( hDir->info.fullpath, realpath );
             strcat ( hDir->info.fullpath, "/" );
             strcat ( hDir->info.fullpath, hDir->globd.gl_pathv[ hDir->currFile ] );
             ptr = strrchr( hDir->info.fullpath, '/' );

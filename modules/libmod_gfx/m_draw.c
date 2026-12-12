@@ -1361,7 +1361,9 @@ int64_t libmod_gfx_draw_polyline( INSTANCE * my, int64_t * params ) {
 int64_t libmod_gfx_draw_set_thickness( INSTANCE * my, int64_t * params ) {
     float old = drawing_thickness;
     drawing_thickness = *( float * ) ( intptr_t ) &params[0];
-    return *( int64_t * ) ( intptr_t ) &old ;
+    int64_t ret = 0; /* el float solo ocupa 4 bytes */
+    memcpy( &ret, &old, sizeof( float ) );
+    return ret;
 }
 
 /* --------------------------------------------------------------------------- */
@@ -1373,13 +1375,17 @@ int64_t libmod_gfx_draw_set_thickness2( INSTANCE * my, int64_t * params ) {
         old = dr->thickness;
         dr->thickness = *( float * ) ( intptr_t ) &params[1];
     }
-    return *( int64_t * ) ( intptr_t ) &old ;
+    int64_t ret = 0; /* el float solo ocupa 4 bytes */
+    memcpy( &ret, &old, sizeof( float ) );
+    return ret;
 }
 
 /* --------------------------------------------------------------------------- */
 
 int64_t libmod_gfx_draw_get_thickness( INSTANCE * my, int64_t * params ) {
-    return *( int64_t * ) ( intptr_t ) &drawing_thickness ;
+    int64_t ret = 0; /* el float solo ocupa 4 bytes */
+    memcpy( &ret, &drawing_thickness, sizeof( float ) );
+    return ret;
 }
 
 /* --------------------------------------------------------------------------- */
@@ -1388,7 +1394,9 @@ int64_t libmod_gfx_draw_get_thickness2( INSTANCE * my, int64_t * params ) {
     float val = 1.0f;
     DRAWING_OBJECT * dr = ( DRAWING_OBJECT * ) ( intptr_t ) params[0];
     if ( dr ) val = dr->thickness;
-    return *( int64_t * ) ( intptr_t ) &val ;
+    int64_t ret = 0; /* el float solo ocupa 4 bytes */
+    memcpy( &ret, &val, sizeof( float ) );
+    return ret;
 }
 
 /* --------------------------------------------------------------------------- */

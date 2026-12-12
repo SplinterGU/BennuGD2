@@ -245,7 +245,7 @@ int get_key( int keyconst ) {
     key_equiv * curr;
     int found = 0;
 
-    if ( !keystate ) return 0;
+    if ( !keystate || keyconst < 0 || keyconst >= MAX_KEY_CODES ) return 0;
 
     curr = &key_table[keyconst];
 

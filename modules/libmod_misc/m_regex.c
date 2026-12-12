@@ -193,7 +193,7 @@ int64_t libmod_misc_regex_regex_replace (INSTANCE * my, int64_t * params) {
                 ptr = (char *) strchr(rep, '\\');
                 while (ptr) {
                     if (ptr[1] >= '0' && ptr[1] <= '9')
-                        total_length += re.end[ptr[1]-'0'] - re.start[ptr[1]-'0'] - 2;
+                        total_length += ( (unsigned)( ptr[1] - '0' ) <= pb.re_nsub ? re.end[ptr[1]-'0'] - re.start[ptr[1]-'0'] : 0 ) - 2;
                     ptr = strchr(ptr+1, '\\');
                 }
 
@@ -206,7 +206,8 @@ int64_t libmod_misc_regex_regex_replace (INSTANCE * my, int64_t * params) {
                 while (ptr) {
                     if (ptr[1] >= '0' && ptr[1] <= '9') {
                         strncpy (replacement+strlen(replacement), bptr, ptr-bptr);
-                        strncpy (replacement+strlen(replacement), str + re.start[ptr[1]-'0'], re.end[ptr[1]-'0'] - re.start[ptr[1]-'0']);
+                        if ( (unsigned)( ptr[1] - '0' ) <= pb.re_nsub ) /* grupo inexistente: vacio */
+                            strncpy (replacement+strlen(replacement), str + re.start[ptr[1]-'0'], re.end[ptr[1]-'0'] - re.start[ptr[1]-'0']);
                         bptr = ptr+2;
                     }
                     ptr = strchr (ptr+1, '\\');

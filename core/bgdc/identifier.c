@@ -40,7 +40,7 @@
 
 static identifier * identifier_hash[64];
 static int64_t      identifier_code = 1;
-int                 identifier_count = 0;
+int64_t             identifier_count = 0;
 
 int identifier_hash_value(const char * string) {
 	const char * ptr = string;
@@ -76,7 +76,7 @@ void identifier_init() {
 void identifier_dump() {
 	identifier * ptr;
     int i;
-	printf("\n---- %d identifiers ----\n\n", identifier_count);
+	printf("\n---- %d identifiers ----\n\n", (int) identifier_count);
 	for (i = 0; i < 64; i++) {
 		ptr = identifier_hash[i];
 		int ii = 0;

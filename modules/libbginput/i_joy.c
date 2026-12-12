@@ -127,6 +127,9 @@ static void parseElement(int64_t joy, const char *szGameButton, const char *szJo
     axis = SDL_GameControllerGetAxisFromString(szGameButton);
     button = SDL_GameControllerGetButtonFromString(szGameButton);
 
+    /* ni boton ni eje: descartar antes de indexar mapping[] */
+    if ( axis == SDL_CONTROLLER_AXIS_INVALID && button == SDL_CONTROLLER_BUTTON_INVALID ) return;
+
     int64_t element = button;
 
     bindElement * bind = malloc( sizeof( bindElement ) );
@@ -177,7 +180,7 @@ static void parseElement(int64_t joy, const char *szGameButton, const char *szJo
         half_axis_in = *szJoystickButton++;
     }
 
-    if (szJoystickButton[strlen(szJoystickButton) - 1] == '~') {
+    if (szJoystickButton[0] && szJoystickButton[strlen(szJoystickButton) - 1] == '~') {
         invert_in = 1;
     }
 
@@ -297,14 +300,14 @@ static void ParseMapping(int64_t joy, const char *pchString)
 
             default:
                     if (parseButton) {
-                        if (i >= sizeof(szGameButton)) return; // Button name too large
+                        if (i + 1 >= sizeof(szGameButton)) return; // Button name too large
                         szGameButton[i] = *pchPos;
                         i++;
                         szGameButton[i] = '\0';
                     }
                     else
                     {
-                        if (i >= sizeof(szJoystickButton)) return; // Joystick button name too large
+                        if (i + 1 >= sizeof(szJoystickButton)) return; // Joystick button name too large
                         szJoystickButton[i] = *pchPos;
                         i++;
                         szJoystickButton[i] = '\0';
